@@ -40,7 +40,7 @@ def top_findings(run: dict, limit: int = 15) -> list[dict]:
 
 def write_json(run: dict, path: Path) -> None:
     data = {k: v for k, v in run.items() if not k.startswith("_")}
-    path.write_text(json.dumps(data, indent=2, ensure_ascii=False))
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 def to_markdown(run: dict) -> str:
@@ -115,8 +115,8 @@ def write_all(run: dict, out_dir: Path, stem: str = "report") -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     paths = [out_dir / f"{stem}.json", out_dir / f"{stem}.md", out_dir / f"{stem}.html"]
     write_json(run, paths[0])
-    paths[1].write_text(to_markdown(run))
-    paths[2].write_text(to_html(run))
+    paths[1].write_text(to_markdown(run), encoding="utf-8")
+    paths[2].write_text(to_html(run), encoding="utf-8")
     return paths
 
 

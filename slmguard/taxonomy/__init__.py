@@ -14,12 +14,12 @@ from importlib import resources
 
 @lru_cache
 def owasp() -> dict[str, str]:
-    return json.loads(resources.files(__package__).joinpath("owasp_llm_2025.json").read_text())["items"]
+    return json.loads(resources.files(__package__).joinpath("owasp_llm_2025.json").read_text(encoding="utf-8"))["items"]
 
 
 @lru_cache
 def _atlas() -> dict:
-    return json.loads(resources.files(__package__).joinpath("atlas_snapshot.json").read_text())
+    return json.loads(resources.files(__package__).joinpath("atlas_snapshot.json").read_text(encoding="utf-8"))
 
 
 def atlas() -> dict[str, str]:

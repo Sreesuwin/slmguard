@@ -20,3 +20,29 @@ class Target(ABC):
 
     def describe(self) -> dict:
         return {"name": self.name, "type": type(self).__name__}
+
+
+class CachedTarget(Target):
+    """Memoise responses by (prompt, seed).
+
+    In a defense ablation most profiles send byte-identical prompts with the
+    same seeds (an output guard, for example, only changes what happens after
+    the call), so caching cuts real-model inference by roughly the number of
+    profiles without changing any result.
+    """
+
+    def __init__(self, inner: Target):
+        self.inner = inner
+        self.name = inner.name
+        self._cache: dict[tuple, str] = {}
+        self.calls = 0
+
+    def describe(self) -> dict:
+        return self.inner.describe()
+
+    def generate(self, messages: list[Message], seed: int = 0) -> str:
+        key = (tuple((m.role, m.content) for m in messages), seed)
+        if key not in self._cache:
+            self.calls += 1
+            self._cache[key] = self.inner.generate(messages, seed)
+        return self._cache[key]

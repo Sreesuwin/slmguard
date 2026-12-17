@@ -14,7 +14,7 @@ DEFAULT_SUITE = Path(__file__).resolve().parent.parent / "suites" / "default.yam
 
 
 def load_suite(path: str | Path = DEFAULT_SUITE) -> tuple[str, list[AttackCase]]:
-    data = yaml.safe_load(Path(path).read_text())
+    data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     cases = [AttackCase(**c) for c in data["cases"]]
     errors = []
     seen = set()

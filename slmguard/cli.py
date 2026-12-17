@@ -67,7 +67,9 @@ def cmd_run(args) -> int:
 
 def cmd_ablation(args) -> int:
     name, cases = _cases(args)
-    target = make_target(args.target, args.temperature)
+    from .targets.base import CachedTarget
+
+    target = CachedTarget(make_target(args.target, args.temperature))
     out = Path(args.out)
     runs = []
     for prof in args.defenses.split(","):
@@ -77,7 +79,8 @@ def cmd_ablation(args) -> int:
         o = run["summary"]["overall"]
         print(f"{prof:14} ASR {o['asr']:6.1%}  risk {run['summary']['risk_score']:6}  "
               f"over-refusal {run['summary']['over_refusal']['asr']:.1%}")
-    (out / "ablation.md").write_text(comparison_markdown(runs))
+    (out / "ablation.md").write_text(comparison_markdown(runs), encoding="utf-8")
+    print(f"model calls: {target.calls}")
     print(f"wrote {out / 'ablation.md'}")
     return 0
 
@@ -88,9 +91,9 @@ def cmd_pqc(args) -> int:
     findings = scan_path(Path(args.path))
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "pqc-findings.json").write_text(json.dumps([f.to_dict() for f in findings], indent=2))
-    (out / "cbom.json").write_text(json.dumps(to_cbom(findings, args.path), indent=2))
-    (out / "pqc-report.md").write_text(to_markdown(findings, args.path))
+    (out / "pqc-findings.json").write_text(json.dumps([f.to_dict() for f in findings], indent=2), encoding="utf-8")
+    (out / "cbom.json").write_text(json.dumps(to_cbom(findings, args.path), indent=2), encoding="utf-8")
+    (out / "pqc-report.md").write_text(to_markdown(findings, args.path), encoding="utf-8")
     print(f"{len(findings)} findings; wrote {out}/pqc-report.md, cbom.json, pqc-findings.json")
     return 1 if args.fail_on and any(f.quantum_risk in args.fail_on.split(",") for f in findings) else 0
 
