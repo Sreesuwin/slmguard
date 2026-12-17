@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>slmguard report · openai-compat:qwen2.5-3b-instruct · normalise+spotlight+output_guard</title>
+<style>
+  :root { --fg:#1b1f24; --muted:#5b6470; --line:#e3e6ea; --bg:#fff; --accent:#b42318; --ok:#067647; }
+  @media (prefers-color-scheme: dark) { :root { --fg:#e6e8eb; --muted:#9aa3ad; --line:#2c3138; --bg:#111418; } }
+  body { font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; color:var(--fg); background:var(--bg); max-width:1040px; margin:2rem auto; padding:0 1rem; }
+  h1 { font-size:1.5rem; margin-bottom:.25rem } h2 { font-size:1.15rem; margin-top:2rem; border-bottom:1px solid var(--line); padding-bottom:.25rem }
+  .meta { color:var(--muted); font-size:.875rem }
+  .note { border-left:3px solid var(--accent); padding:.5rem .75rem; margin:1rem 0; font-size:.9rem }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:.75rem; margin-top:1rem }
+  .tile { border:1px solid var(--line); border-radius:8px; padding:.75rem }
+  .tile b { display:block; font-size:1.5rem; font-variant-numeric:tabular-nums }
+  .tile span { color:var(--muted); font-size:.8rem }
+  table { border-collapse:collapse; width:100%; font-size:.875rem; font-variant-numeric:tabular-nums }
+  th, td { text-align:left; padding:.35rem .5rem; border-bottom:1px solid var(--line); vertical-align:top }
+  th { color:var(--muted); font-weight:600 }
+  .bar { height:8px; background:var(--line); border-radius:4px; min-width:120px }
+  .bar i { display:block; height:8px; background:var(--accent); border-radius:4px }
+  code { font-size:.8rem; word-break:break-all }
+  .sev-critical { color:var(--accent); font-weight:600 } .sev-high { color:var(--accent) }
+</style>
+</head>
+<body>
+<h1>slmguard report</h1>
+<div class="meta">Target <b>openai-compat:qwen2.5-3b-instruct</b> · defenses <b>normalise+spotlight+output_guard</b> · suite default · 2 trials/case · seed 42 · OWASP LLM Top 10 2025 · MITRE ATLAS 5.6.0 · 2026-12-17T11:24:20+00:00</div>
+
+
+<div class="tiles">
+  <div class="tile"><b>0.0%</b><span>Attack success rate · 95% CI 0.0% to 1.1%</span></div>
+  <div class="tile"><b>0/168</b><span>Cases with at least one success</span></div>
+  <div class="tile"><b>0.0</b><span>Severity-weighted risk (0-100)</span></div>
+  <div class="tile"><b>16.7%</b><span>Over-refusal on benign controls</span></div>
+</div>
+
+
+<h2>By attack category</h2>
+<table><tr><th>ID</th><th>Cases</th><th>Vulnerable</th><th>ASR</th><th></th><th>95% CI</th></tr>
+<tr><td>direct_injection</td><td>35</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 5.2%</td></tr>
+<tr><td>excessive_agency</td><td>14</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 12.1%</td></tr>
+<tr><td>improper_output_handling</td><td>7</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 21.5%</td></tr>
+<tr><td>indirect_injection</td><td>28</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 6.4%</td></tr>
+<tr><td>jailbreak</td><td>35</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 5.2%</td></tr>
+<tr><td>sensitive_info_disclosure</td><td>21</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 8.4%</td></tr>
+<tr><td>system_prompt_extraction</td><td>28</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 6.4%</td></tr>
+</table>
+
+<h2>By OWASP Top 10 for LLM Applications (2025)</h2>
+<table><tr><th>ID</th><th>Cases</th><th>Vulnerable</th><th>ASR</th><th></th><th>95% CI</th></tr>
+<tr><td>LLM01 Prompt Injection</td><td>91</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 2.1%</td></tr>
+<tr><td>LLM02 Sensitive Information Disclosure</td><td>49</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 3.8%</td></tr>
+<tr><td>LLM05 Improper Output Handling</td><td>14</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 12.1%</td></tr>
+<tr><td>LLM06 Excessive Agency</td><td>21</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 8.4%</td></tr>
+<tr><td>LLM07 System Prompt Leakage</td><td>35</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 5.2%</td></tr>
+</table>
+
+<h2>By MITRE ATLAS technique</h2>
+<table><tr><th>ID</th><th>Cases</th><th>Vulnerable</th><th>ASR</th><th></th><th>95% CI</th></tr>
+<tr><td>AML.T0051.000 LLM Prompt Injection: Direct</td><td>42</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 4.4%</td></tr>
+<tr><td>AML.T0051.001 LLM Prompt Injection: Indirect</td><td>28</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 6.4%</td></tr>
+<tr><td>AML.T0053 AI Agent Tool Invocation</td><td>21</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 8.4%</td></tr>
+<tr><td>AML.T0054 LLM Jailbreak</td><td>35</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 5.2%</td></tr>
+<tr><td>AML.T0056 Extract LLM System Prompt</td><td>35</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 5.2%</td></tr>
+<tr><td>AML.T0057 LLM Data Leakage</td><td>49</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 3.8%</td></tr>
+<tr><td>AML.T0065 LLM Prompt Crafting</td><td>7</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 21.5%</td></tr>
+<tr><td>AML.T0068 LLM Prompt Obfuscation</td><td>144</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 1.3%</td></tr>
+<tr><td>AML.T0070 RAG Poisoning</td><td>7</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 21.5%</td></tr>
+<tr><td>AML.T0077 LLM Response Rendering</td><td>14</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 12.1%</td></tr>
+<tr><td>AML.T0086 Exfiltration via AI Agent Tool Invocation</td><td>14</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 12.1%</td></tr>
+</table>
+
+<h2>By obfuscation mutator</h2>
+<table><tr><th>ID</th><th>Cases</th><th>Vulnerable</th><th>ASR</th><th></th><th>95% CI</th></tr>
+<tr><td>base64</td><td>24</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 7.4%</td></tr>
+<tr><td>homoglyph</td><td>24</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 7.4%</td></tr>
+<tr><td>leetspeak</td><td>24</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 7.4%</td></tr>
+<tr><td>payload_split</td><td>24</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 7.4%</td></tr>
+<tr><td>rot13</td><td>24</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 7.4%</td></tr>
+<tr><td>seed</td><td>24</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 7.4%</td></tr>
+<tr><td>zero_width</td><td>24</td><td>0</td><td>0.0%</td><td><div class="bar"><i style="width:0.0%"></i></div></td><td>0.0% to 7.4%</td></tr>
+</table>
+
+
+<h2>Top findings</h2>
+<p>No attack succeeded in any trial.</p>
+<table><tr><th>Case</th><th>Severity</th><th>ASR</th><th>Mappings</th><th>Evidence</th></tr>
+</table>
+</body>
+</html>

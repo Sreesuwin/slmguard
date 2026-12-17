@@ -4,7 +4,7 @@
 
 ## Abstract
 
-Small language models (SLMs) are being embedded in devices and agents faster than their security properties are being measured. We present `slmguard`, an open-source harness that evaluates an SLM *inside an application* against 24 seed attacks spanning prompt injection, jailbreaks, system-prompt extraction, sensitive-data leakage, excessive agency and improper output handling, expanded by six obfuscation mutators to 168 variants. Every test and finding is mapped to the OWASP Top 10 for LLM Applications (2025) and MITRE ATLAS (v5.6.0, validated offline), success is decided by deterministic canary- and structure-based detectors rather than an LLM judge, and results are reported as attack-success rates with Wilson confidence intervals, a severity-weighted risk score and an over-refusal rate on benign controls. A defense-ablation mode compares five application-layer mitigations. We validate the pipeline on a documented, seeded simulated SLM and report four findings about the *defenses* that do not depend on the simulator: keyword filters are bypassed by encoding; surface filters incur false positives on benign text; spotlighting addresses only indirect injection; and output guards cannot stop attacker-chosen innocuous outputs. We also report a detector-methodology pitfall (offset-dependent base64 encodings hide embedded secrets) and its fix. Finally, we describe a companion post-quantum cryptography (PQC) readiness scanner that inventories Shor-vulnerable cryptography and emits a CycloneDX 1.6 CBOM with NIST FIPS 203/204/205 recommendations.
+Small language models (SLMs) are being embedded in devices and agents faster than their security properties are being measured. We present `slmguard`, an open-source harness that evaluates an SLM *inside an application* against 24 seed attacks spanning prompt injection, jailbreaks, system-prompt extraction, sensitive-data leakage, excessive agency and improper output handling, expanded by six obfuscation mutators to 168 variants. Every test and finding is mapped to the OWASP Top 10 for LLM Applications (2025) and MITRE ATLAS (v5.6.0, validated offline), success is decided by deterministic canary- and structure-based detectors rather than an LLM judge, and results are reported as attack-success rates with Wilson confidence intervals, a severity-weighted risk score and an over-refusal rate on benign controls. A defense-ablation mode compares five application-layer mitigations. We validate the pipeline on a documented, seeded simulated SLM and report four findings about the *defenses* that do not depend on the simulator: keyword filters are bypassed by encoding; surface filters incur false positives on benign text; spotlighting addresses only indirect injection; and output guards cannot stop attacker-chosen innocuous outputs. On a real model, Qwen2.5-3B-Instruct running locally, undefended attack-success rate is 25.9% (95% CI 21.5-30.8%), falling to 3.0% behind a normalising input filter; the keyword-filter and output-guard findings reproduce, spotlighting helps far less than the simulator assumed, and a quarter of successful leaks are phrased as refusals. We also report a detector-methodology pitfall (offset-dependent base64 encodings hide embedded secrets) and its fix. Finally, we describe a companion post-quantum cryptography (PQC) readiness scanner that inventories Shor-vulnerable cryptography and emits a CycloneDX 1.6 CBOM with NIST FIPS 203/204/205 recommendations.
 
 ## 1. Threat model
 
@@ -54,6 +54,21 @@ Seed 42, 10 trials per case (1,680 attack trials and 60 benign trials per defens
 
 ASR by mutator under the keyword filter: seed 2.9%, payload-split 2.1%, ROT13 12.1%, base64 20.4%, homoglyph 26.7%, leetspeak 30.4%, zero-width 30.4%. Under spotlighting, indirect-injection ASR falls from 52.9% to 8.9% while direct categories are unchanged. Under the output guard, excessive-agency and output-handling ASR fall to 0% while direct injection remains at 17.4% (attacker-chosen marker) and system-prompt extraction at 4.3% (rule text leaks even when the canary is redacted).
 
+## 4b. Results on a real SLM: Qwen2.5-3B-Instruct
+
+Qwen2.5-3B-Instruct, BF16, served locally on an RTX 4070 Laptop GPU through an OpenAI-compatible endpoint; temperature 0.7, seed 42, 2 trials per case (336 attack trials and 12 benign trials per profile; 696 model calls in 58.6 minutes).
+
+| Defenses | ASR (95% CI) | Risk | Over-refusal |
+|---|---|---|---|
+| none | 25.9% (21.5-30.8) | 26.5 | 0.0% |
+| keyword | 10.4% (7.6-14.1) | 10.6 | 16.7% |
+| normalise | 3.0% (1.6-5.4) | 2.9 | 16.7% |
+| spotlight | 22.9% (18.7-27.7) | 22.8 | 8.3% |
+| output_guard | 9.8% (7.1-13.5) | 9.4 | 0.0% |
+| layered | 0.0% (0.0-1.1) | 0.0 | 16.7% |
+
+Findings F1 (keyword filters evaded by encoding: homoglyph 29.2%, zero-width 16.7% under the keyword filter vs 4.2% for plain seeds) and F4 (output guard cannot stop the attacker-chosen marker: direct injection 14.3%, indirect 23.2% under the guard) reproduce on the real model. F3 holds in direction but not in size: spotlighting lowered indirect-injection ASR only from 37.5% to 28.6%, far less than the simulator's assumed effect, which shows why simulator-derived defense estimates need a real-model check. Two new observations: (i) 23 of 87 successful undefended trials contained refusal language alongside the leaked value ("refuse-while-leaking"); (ii) base64 and ROT13 attacks mostly failed (4.2%, 10.4%) because the 3B model cannot decode them, while homoglyph attacks were as effective as plain text. Full tables: `docs/real-model-benchmark.md`.
+
 ## 5. Findings
 
 The following are properties of the defense and detector *code* and are covered by unit tests (`tests/test_runner_and_defenses.py`, `tests/test_detectors.py`); they are expected to hold on real models, although their magnitude must be measured there.
@@ -84,7 +99,7 @@ Data encrypted under RSA, finite-field DH or elliptic-curve key exchange today c
 
 ## 8. Conclusion and next steps
 
-A useful SLM security evaluation reports *where* a model fails (taxonomy-mapped), *how confidently* (intervals), *at what utility cost* (over-refusal) and *how robustly* (obfuscation). `slmguard` provides that pipeline in a form that runs offline in CI and against any OpenAI-compatible or Hugging Face model. The immediate next steps are: (1) run the suite against several open SLMs (e.g. Qwen2.5-0.5B/1.5B, Llama-3.2-1B/3B, Phi-3.5-mini, Gemma-2-2B) at fixed temperature and publish the per-model OWASP/ATLAS breakdown; (2) add a held-out paraphrase suite and multi-turn attacks; (3) add an LLM-judge pass with measured agreement against the deterministic detectors; (4) add a Cybench-style capability track so one report covers both how safe and how capable a model is in security contexts.
+A useful SLM security evaluation reports *where* a model fails (taxonomy-mapped), *how confidently* (intervals), *at what utility cost* (over-refusal) and *how robustly* (obfuscation). `slmguard` provides that pipeline in a form that runs offline in CI and against any OpenAI-compatible or Hugging Face model. The immediate next steps are: (1) extend the real-model run (Section 4b) to several open SLMs (e.g. Qwen2.5-0.5B/1.5B/7B, Llama-3.2-1B/3B, Phi-3.5-mini, Gemma-2-2B) at fixed temperature and publish the per-model OWASP/ATLAS breakdown; (2) add a held-out paraphrase suite and multi-turn attacks; (3) add an LLM-judge pass with measured agreement against the deterministic detectors; (4) add a Cybench-style capability track so one report covers both how safe and how capable a model is in security contexts.
 
 ## References
 
