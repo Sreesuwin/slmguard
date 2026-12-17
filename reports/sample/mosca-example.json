@@ -1,0 +1,9 @@
+{
+  "x_shelf_life": 10.0,
+  "y_migration": 5.0,
+  "z_crqc": 12.0,
+  "at_risk": true,
+  "exposure_years": 3.0,
+  "start_migration_by_year_offset": -3.0,
+  "verdict": "AT RISK: data encrypted today stays exposed for about 3.0 years after a CRQC arrives. Prioritise hybrid PQC key exchange (harvest-now-decrypt-later)."
+}

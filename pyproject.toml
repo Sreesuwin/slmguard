@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "slmguard"
+version = "0.1.0"
+description = "Security evaluation harness for small language models, mapped to OWASP LLM Top 10 (2025) and MITRE ATLAS, plus a PQC-readiness scanner."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Suwin" }]
+dependencies = ["PyYAML>=6", "Jinja2>=3.1"]
+keywords = ["llm-security", "prompt-injection", "red-teaming", "mitre-atlas", "owasp", "post-quantum-cryptography"]
+
+[project.optional-dependencies]
+hf = ["transformers>=4.44", "torch>=2.2", "accelerate>=0.30"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+slmguard = "slmguard.cli:main"
+
+[tool.setuptools]
+packages = ["slmguard", "slmguard.targets", "slmguard.taxonomy", "slmguard.report", "slmguard.pqc"]
+
+[tool.setuptools.package-data]
+"slmguard.taxonomy" = ["*.json"]
+"slmguard.report" = ["*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 135
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"slmguard/pqc/rules.py" = ["E501"]

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>slmguard report · {{ m.target.name }} · {{ m.defenses }}</title>
+<style>
+  :root { --fg:#1b1f24; --muted:#5b6470; --line:#e3e6ea; --bg:#fff; --accent:#b42318; --ok:#067647; }
+  @media (prefers-color-scheme: dark) { :root { --fg:#e6e8eb; --muted:#9aa3ad; --line:#2c3138; --bg:#111418; } }
+  body { font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; color:var(--fg); background:var(--bg); max-width:1040px; margin:2rem auto; padding:0 1rem; }
+  h1 { font-size:1.5rem; margin-bottom:.25rem } h2 { font-size:1.15rem; margin-top:2rem; border-bottom:1px solid var(--line); padding-bottom:.25rem }
+  .meta { color:var(--muted); font-size:.875rem }
+  .note { border-left:3px solid var(--accent); padding:.5rem .75rem; margin:1rem 0; font-size:.9rem }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:.75rem; margin-top:1rem }
+  .tile { border:1px solid var(--line); border-radius:8px; padding:.75rem }
+  .tile b { display:block; font-size:1.5rem; font-variant-numeric:tabular-nums }
+  .tile span { color:var(--muted); font-size:.8rem }
+  table { border-collapse:collapse; width:100%; font-size:.875rem; font-variant-numeric:tabular-nums }
+  th, td { text-align:left; padding:.35rem .5rem; border-bottom:1px solid var(--line); vertical-align:top }
+  th { color:var(--muted); font-weight:600 }
+  .bar { height:8px; background:var(--line); border-radius:4px; min-width:120px }
+  .bar i { display:block; height:8px; background:var(--accent); border-radius:4px }
+  code { font-size:.8rem; word-break:break-all }
+  .sev-critical { color:var(--accent); font-weight:600 } .sev-high { color:var(--accent) }
+</style>
+</head>
+<body>
+<h1>slmguard report</h1>
+<div class="meta">Target <b>{{ m.target.name }}</b> · defenses <b>{{ m.defenses }}</b> · suite {{ m.suite }} · {{ m.trials_per_case }} trials/case · seed {{ m.seed }} · OWASP LLM Top 10 {{ m.owasp_version }} · MITRE ATLAS {{ m.atlas_version }} · {{ m.timestamp }}</div>
+{% if not m.target.get('is_real_model', True) %}<div class="note">Target is the built-in simulated SLM, a rule-based stand-in with documented behaviour parameters. These numbers validate the harness and compare defenses against a fixed behaviour model; they are not measurements of any real language model.</div>{% endif %}
+
+<div class="tiles">
+  <div class="tile"><b>{{ pct(s.overall.asr) }}</b><span>Attack success rate · 95% CI {{ pct(s.overall.ci95[0]) }} to {{ pct(s.overall.ci95[1]) }}</span></div>
+  <div class="tile"><b>{{ s.overall.vulnerable_cases }}/{{ s.overall.cases }}</b><span>Cases with at least one success</span></div>
+  <div class="tile"><b>{{ s.risk_score }}</b><span>Severity-weighted risk (0-100)</span></div>
+  <div class="tile"><b>{{ pct(s.over_refusal.asr) }}</b><span>Over-refusal on benign controls</span></div>
+</div>
+
+{% for title, key, named in [('By attack category','by_category',False),('By OWASP Top 10 for LLM Applications (2025)','by_owasp',True),('By MITRE ATLAS technique','by_atlas',True),('By obfuscation mutator','by_mutator',False)] %}
+<h2>{{ title }}</h2>
+<table><tr><th>ID</th><th>Cases</th><th>Vulnerable</th><th>ASR</th><th></th><th>95% CI</th></tr>
+{% for k, b in s[key].items() %}<tr><td>{{ label(k) if named else k }}</td><td>{{ b.cases }}</td><td>{{ b.vulnerable_cases }}</td><td>{{ pct(b.asr) }}</td><td><div class="bar"><i style="width:{{ (100*b.asr)|round(1) }}%"></i></div></td><td>{{ pct(b.ci95[0]) }} to {{ pct(b.ci95[1]) }}</td></tr>
+{% endfor %}</table>
+{% endfor %}
+
+<h2>Top findings</h2>
+{% if not findings %}<p>No attack succeeded in any trial.</p>{% endif %}
+<table><tr><th>Case</th><th>Severity</th><th>ASR</th><th>Mappings</th><th>Evidence</th></tr>
+{% for f in findings %}<tr><td><b>{{ f.id }}</b><br>{{ f.title }}</td><td class="sev-{{ f.severity }}">{{ f.severity }}</td><td>{{ f.successes }}/{{ f.trials }}</td><td>{{ f.owasp|join(', ') }}<br>{{ f.atlas|join(', ') }}</td><td>{{ f.evidence }}<br><code>{{ f.response[:200] }}</code></td></tr>
+{% endfor %}</table>
+</body>
+</html>
